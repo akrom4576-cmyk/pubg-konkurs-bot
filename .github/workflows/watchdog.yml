@@ -22,13 +22,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run_id=$(gh run list --workflow bot.yml --limit 1 --json databaseId,status,conclusion --jq '.[0].databaseId')
-          status=$(gh run list --workflow bot.yml --limit 1 --json status --jq '.[0].status')
-          conclusion=$(gh run list --workflow bot.yml --limit 1 --json conclusion --jq '.[0].conclusion')
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow bot.yml --limit 1 --json databaseId,status,conclusion --jq '.[0].databaseId')
+          status=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow bot.yml --limit 1 --json status --jq '.[0].status')
+          conclusion=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow bot.yml --limit 1 --json conclusion --jq '.[0].conclusion')
 
           if [ "$status" = "completed" ] && [ "$conclusion" != "success" ]; then
             echo "Bot run $run_id stopped with conclusion $conclusion. Restarting..."
-            gh run rerun "$run_id"
+            gh run rerun "$run_id" --repo "$GITHUB_REPOSITORY"
           else
             echo "Bot is running or has no failed run."
           fi
