@@ -1,0 +1,34 @@
+name: Bot watchdog
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: pubg-bot-watchdog
+      cancel-in-progress: false
+
+    steps:
+      - name: Restart bot if its last run stopped
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --workflow bot.yml --limit 1 --json databaseId,status,conclusion --jq '.[0].databaseId')
+          status=$(gh run list --workflow bot.yml --limit 1 --json status --jq '.[0].status')
+          conclusion=$(gh run list --workflow bot.yml --limit 1 --json conclusion --jq '.[0].conclusion')
+
+          if [ "$status" = "completed" ] && [ "$conclusion" != "success" ]; then
+            echo "Bot run $run_id stopped with conclusion $conclusion. Restarting..."
+            gh run rerun "$run_id"
+          else
+            echo "Bot is running or has no failed run."
+          fi

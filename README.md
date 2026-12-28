@@ -36,6 +36,12 @@ Botdan istagan Telegram foydalanuvchisi foydalanishi mumkin. Bot guruhga qo‘sh
 - Maqsad guruhning invite havolasi o‘zgarsa, `TARGET_GROUP_URL` qiymatini ham yangilang.
 - So‘rovlar va tasdiqlangan odamlar `bot.sqlite3` faylida saqlanadi.
 
+## To‘liq avtomatlashtirilgan GitHub Actions ishga tushirish
+
+Loyiha `.github/workflows/bot.yml` workflow’i har 6 soatda botni ishga tushiradi va SQLite bazasini Actions cache’da saqlaydi.
+`.github/workflows/watchdog.yml` har 15 daqiqada botning oxirgi holatini tekshiradi; bot to‘xtagan yoki xato bilan tugagan bo‘lsa, uni avtomatik qayta ishga tushiradi.
+Bot jadval bo‘yicha har 340 daqiqada nazoratli restartga kiradi. Restartlar orasida SQLite saqlanadi.
+
 ## Kompyutersiz 24/7 ishga tushirish (Railway)
 
 1. BotFather’da **revoke/reset** orqali eski tokenni bekor qiling va yangi token oling.

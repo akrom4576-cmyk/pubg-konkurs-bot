@@ -3,12 +3,12 @@ name: Telegram bot 24/7
 on:
   workflow_dispatch:
   schedule:
-    - cron: "7 */4 * * *"
+    - cron: "7 */6 * * *"
 
 jobs:
   run-bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 350
     concurrency:
       group: pubg-bot
       cancel-in-progress: false
@@ -42,7 +42,7 @@ jobs:
           INSTAGRAM_URL: ${{ secrets.INSTAGRAM_URL }}
           DB_PATH: bot.sqlite3
         run: |
-          timeout 210m python bot.py
+          timeout 340m python bot.py
           status=$?
           if [ "$status" -eq 124 ]; then
             echo "Scheduled restart window reached."
