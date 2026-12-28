@@ -3,7 +3,7 @@ name: Telegram bot 24/7
 on:
   workflow_dispatch:
   schedule:
-    - cron: "7 */5 * * *"
+    - cron: "7 */4 * * *"
 
 jobs:
   run-bot:
@@ -41,7 +41,14 @@ jobs:
           TARGET_GROUP_URL: ${{ secrets.TARGET_GROUP_URL }}
           INSTAGRAM_URL: ${{ secrets.INSTAGRAM_URL }}
           DB_PATH: bot.sqlite3
-        run: timeout 330m python bot.py
+        run: |
+          timeout 210m python bot.py
+          status=$?
+          if [ "$status" -eq 124 ]; then
+            echo "Scheduled restart window reached."
+            exit 0
+          fi
+          exit "$status"
 
       - name: Save SQLite database
         if: always()
