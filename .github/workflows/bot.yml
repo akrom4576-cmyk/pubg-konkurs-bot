@@ -1,0 +1,51 @@
+name: Telegram bot 24/7
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7 */5 * * *"
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    concurrency:
+      group: pubg-bot
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Restore SQLite database
+        uses: actions/cache@v4
+        with:
+          path: bot.sqlite3
+          key: pubg-bot-sqlite
+          restore-keys: |
+            pubg-bot-sqlite-
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_IDS: ${{ secrets.ADMIN_IDS }}
+          TARGET_GROUP_URL: ${{ secrets.TARGET_GROUP_URL }}
+          INSTAGRAM_URL: ${{ secrets.INSTAGRAM_URL }}
+          DB_PATH: bot.sqlite3
+        run: timeout 330m python bot.py
+
+      - name: Save SQLite database
+        if: always()
+        uses: actions/cache@v4
+        with:
+          path: bot.sqlite3
+          key: pubg-bot-sqlite-${{ github.run_id }}
