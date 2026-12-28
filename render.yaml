@@ -1,0 +1,22 @@
+services:
+  - type: worker
+    name: pubg-konkurs-bot
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    plan: starter
+    disk:
+      name: bot-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DB_PATH
+        value: /var/data/bot.sqlite3
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        sync: false
+      - key: TARGET_GROUP_URL
+        sync: false
+      - key: INSTAGRAM_URL
+        sync: false
